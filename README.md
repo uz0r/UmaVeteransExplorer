@@ -19,6 +19,23 @@ After GitHub Pages is enabled through the included workflow:
 - Strongest grandparent/white-factor donors.
 - Hidden-value veterans with rich white factors but weak main blue sparks.
 
+### Tachyon
+
+Import a veteran dump, then open **Tachyon**. Compare current role fit or plan 1–3 Spark Research Reports. The recommended split maximizes heuristic upgrade value under the selected budget. Changing the sort only changes the comparison list.
+
+- Grandparent (default) evaluates own sparks. Direct parent adds the two parents.
+- Great-grandparent emphasizes white factors on two or three distinct members of the active line.
+- Dirt donor counts active Dirt stars and historical G1 wins. Enter the other line’s Dirt stars to see initial aptitude thresholds (1/4/7/10, capped at A). Only the veteran’s own Dirt can be upgraded. G1 saddle IDs come from [uma.moe](https://uma.moe/resources/current/race_to_saddle_mapping.json).
+- Parent uses reads `succession_num` without attributing uses to specific players. Popularity is capped and optional. Skill weights are curated heuristics, not simulated odds.
+
+Run tests with Node 24 using `node --test tests/tachyon.mjs`.
+
+### Cleanup
+
+Review **all** veterans, including locked ones. The default keep score starts with the best percentile across roles and adds 8 per caution plus up to 30 logarithmic usage points. Switch to Weakest across roles to ignore these bonuses. No deletion or save editing is performed.
+
+G1 coverage now uses unique single-race G1 saddles throughout the app. The report ranking scales upgrade value by 0.5–1.0 over 0–24 G1 wins as a proxy for future overlap.
+
 ### Raw Explorer
 
 - Search by character, veteran ID, factor name, or factor ID.
