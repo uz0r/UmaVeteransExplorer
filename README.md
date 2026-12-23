@@ -19,6 +19,10 @@ After GitHub Pages is enabled through the included workflow:
 - Strongest grandparent/white-factor donors.
 - Hidden-value veterans with rich white factors but weak main blue sparks.
 
+### Breeding roadmap
+
+Overview groups Sprint, Mile, Medium and Long by distinct ready donors, active 4★ lines and 7★ lines. Select a distance to see exact-outfit unique targets, suggested crosses and four-character rotations. The shortlist is a dated Global editorial guide. Verify track timing, trainee aptitude and available outfits before training. Loop averages describe the six pairwise overlaps, not a simulation. Missing affinity data is labelled.
+
 ### Tachyon
 
 Import a veteran dump, then open **Tachyon**. Compare current role fit or plan 1–3 Spark Research Reports. The recommended split maximizes heuristic upgrade value under the selected budget. Changing the sort only changes the comparison list.
@@ -28,7 +32,7 @@ Import a veteran dump, then open **Tachyon**. Compare current role fit or plan 1
 - Dirt donor counts active Dirt stars and historical G1 wins. Enter the other line’s Dirt stars to see initial aptitude thresholds (1/4/7/10, capped at A). Only the veteran’s own Dirt can be upgraded. G1 saddle IDs come from [uma.moe](https://uma.moe/resources/current/race_to_saddle_mapping.json).
 - Parent uses reads `succession_num` without attributing uses to specific players. Popularity is capped and optional. Skill weights are curated heuristics, not simulated odds.
 
-Run tests with Node 24 using `node --test tests/tachyon.mjs`.
+Run tests with Node 24 using `node --test tests/*.mjs`.
 
 ### Cleanup
 
