@@ -1,3 +1,4 @@
+import {g1Wins} from './chunks/g1.js';
 const POLISH = {
   raw: [],
   byId: new Map(),
@@ -18,7 +19,7 @@ function rawFactors(node) {
   return values.map(value => Number(value?.factor_id ?? value)).filter(Number.isFinite).map(rawId => ({ rawId, baseId: Math.floor(rawId / 10), stars: rawId % 10 }));
 }
 function lineageMap(record) { return new Map((record?.succession_chara_array ?? []).map(node => [Number(node.position_id), node])); }
-function uniqueWins(node) { return new Set((node?.win_saddle_id_array ?? []).map(Number)); }
+function uniqueWins(node) { return new Set(g1Wins(node?.win_saddle_id_array)); }
 function intersectionCount(left, right) { let count = 0; for (const value of left) if (right.has(value)) count += 1; return count; }
 function escapeHtml(value) { return String(value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#039;'); }
 
