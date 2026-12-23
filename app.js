@@ -1,3 +1,4 @@
+import {collectionView,bindCollection} from "./chunks/collection-view.js";
 import {renderCleanup} from './chunks/cleanup.js';
 import {renderTachyon} from "./chunks/tachyon-view.js";
 import {uses} from "./chunks/tachyon.js";
@@ -79,6 +80,7 @@ ${d.error}`:"Reference data loaded from uma.moe."):d.error?(e.textContent="Offli
       ${g(e.total,"Veterans")}${g(e.uniqueCharacters,"Characters")}${g(e.nineBlue,"9★ active blue lines")}
       ${g(e.ownWhite10,"10+ own whites")}${g(e.activeWhite25,"25+ active whites")}${g(e.unresolvedFactors,"Unresolved factor IDs")}
     </section>
+    ${collectionView(i,d.affinity)}
     <section class="dashboard-grid">
       <article class="panel span-7"><div class="panel-title"><div><h2>Best direct parents</h2><p>Veteran + both direct parents.</p></div><a href="#rankings">Open rankings</a></div>${F(n)}</article>
       <article class="panel span-5"><div class="panel-title"><div><h2>Scenario coverage</h2><p>Where the current collection came from.</p></div></div>
@@ -89,7 +91,7 @@ ${d.error}`:"Reference data loaded from uma.moe."):d.error?(e.textContent="Offli
         <div class="compact-list">${r.map(l=>`<button class="compact-row" data-veteran="${l.id}">${S(l.cardId,l.name,"xs")}<span><b>${o(l.name)}</b><small>#${l.id} · ${v(l.mainBlue)}</small></span><strong>${l.ownMetrics.whiteCount} whites</strong></button>`).join("")||'<p class="muted">No obvious hidden-value lines found.</p>'}</div>
       </article>
     </section>
-  `,Y(),document.querySelector("#overview-export")?.addEventListener("click",()=>se(i))}function F(e){return`<div class="rank-card-list">${e.map((t,a)=>`
+  `,Y(),bindCollection(i,d.affinity,D),document.querySelector("#overview-export")?.addEventListener("click",()=>se(i))}function F(e){return`<div class="rank-card-list">${e.map((t,a)=>`
     <button class="rank-card" data-veteran="${t.veteran.id}">
       <span class="rank-number">${a+1}</span>
       ${S(t.veteran.cardId,t.veteran.name,"xs")}
