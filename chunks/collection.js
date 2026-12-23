@@ -1,3 +1,4 @@
+import {whiteFit} from './skill-fit.js';
 import {plans} from './tachyon.js';
 import {c as labels} from './constants.js';
 
@@ -49,12 +50,17 @@ function affinityOf(a,b,data) {
 }
 
 // Compare six edges within four distinct characters. No assumption about a future trainee.
-export function loopIdeas(pool, scores, data) {
+export function loopIdeas(pool, scores, data, prefs={}) {
   const shortlist = distinct(pool).slice(0,18);
-  const edges = shortlist.map(a=>shortlist.map(b=>{
-    const skills = new Set(a.ownFactors.filter(f=>f.category==='skill').map(f=>f.baseId));
-    const repeated = b.ownFactors.filter(f=>skills.has(f.baseId)).length;
-    return {base:affinityOf(a.baseCharacterId,b.baseCharacterId,data),wins:shared(a,b),repeated};
+  const skillMaps = shortlist.map(v=>new Map(whiteFit(v.ownFactors,prefs).skills
+    .filter(w=>w.value>0).map(w=>[w.f.baseId,w.value])));
+  const edges = shortlist.map((a,i)=>shortlist.map((b,j)=>{
+    let repeated=0,weight=0;
+    for(const [id,value] of skillMaps[i]) if(skillMaps[j].has(id)) {
+      repeated++;
+      weight+=Math.min(value,skillMaps[j].get(id));
+    }
+    return {base:affinityOf(a.baseCharacterId,b.baseCharacterId,data),wins:shared(a,b),repeated,weight};
   }));
   const options = [];
   for(let i=0;i<shortlist.length;i++) for(let j=i+1;j<shortlist.length;j++)
@@ -64,7 +70,7 @@ export function loopIdeas(pool, scores, data) {
       const avg = key => pairs.reduce((s,p)=>s+p[key],0)/6;
       const base = pairs.every(p=>p.base!=null) ? avg('base') : null;
       const wins = avg('wins'), repeats = avg('repeated');
-      const score = group.reduce((s,v)=>s+scores.get(v),0)/4 + (base ?? 0) + 2*wins + 3*repeats;
+      const score = group.reduce((s,v)=>s+scores.get(v),0)/4 + (base ?? 0) + 2*wins + 3*avg("weight");
       options.push({group,score,base,wins,repeats});
     }
   const picks = [];
@@ -75,8 +81,8 @@ export function loopIdeas(pool, scores, data) {
   return picks;
 }
 
-export function focus(veterans,id,data) {
-  const scores = new Map(veterans.map(v=>[v,plans(v,{role:'own',distance:id,browse:1,ignoreUses:1})[0].quality]));
+export function focus(veterans,id,data,style=0) {
+  const scores = new Map(veterans.map(v=>[v,plans(v,{role:'own',distance:id,style,browse:1,ignoreUses:1})[0].quality]));
   const pool = [...veterans].sort((a,b)=>scores.get(b)-scores.get(a));
   const donors = distinct(pool.filter(v=>ownStars(v,id)>=2).sort((a,b)=>
     scores.get(b)+15*ownStars(b,id)-scores.get(a)-15*ownStars(a,id)));
@@ -104,6 +110,6 @@ export function focus(veterans,id,data) {
   }).sort((a,b)=>Number(!!a.match)-Number(!!b.match) || Number(!!b.seen)-Number(!!a.seen));
   const specialist = pool.filter(v=>ownStars(v,id)>=2);
   const general = distinct(specialist).length < 4;
-  const loops = loopIdeas(general ? pool : specialist,scores,data);
+  const loops = loopIdeas(general ? pool : specialist,scores,data,{distance:id,style});
   return {goals,lines,loops,general};
 }

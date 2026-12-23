@@ -36,7 +36,7 @@ export function cleanupPool(veterans) {
   for (const r of rows) {
     const {v,fits,ranks} = r;
     const flags = [];
-    const rare = fits.own.whites.filter(w=>copies.get(w.f.baseId)<=2);
+    const rare = fits.own.fit.entries.filter(w=>copies.get(w.f.baseId)<=2);
     if (rare.length) flags.push('Rare own whites (≤2 veterans): '+rare.map(w=>w.f.name).join(', '));
     if (bestRace.get(v.cardId) === v.rankScore) flags.push('Best training score for this outfit');
     if (v.mainPink?.stars === 3) flags.push('3★ pink');

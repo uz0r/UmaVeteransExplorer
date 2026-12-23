@@ -1,14 +1,14 @@
 import {coverage,focus} from './collection.js';
 import {e as esc} from './ui.js';
 
-let selected;
+let selected, strategy=0;
 const link = v => `<button type="button" data-veteran="${v.id}">${esc(v.name)} #${v.id}</button>`;
 
 export function collectionView(veterans,data) {
   const rows = coverage(veterans);
   const priority = [...rows].sort((a,b)=>a.priority-b.priority);
   const current = rows.find(row=>row.id===selected) ?? priority[0];
-  const {goals,lines,loops,general} = focus(veterans,current.id,data);
+  const {goals,lines,loops,general} = focus(veterans,current.id,data,strategy);
   const needDepth = priority.filter(r=>r.level==='Broad' && !r.deep.length).map(r=>r.name);
   const cards = rows.map(row=>`<button type="button" aria-pressed="${row===current}" data-distance="${row.id}">
     <b>${row.name}</b> <em>${row.level}</em>
@@ -30,7 +30,7 @@ export function collectionView(veterans,data) {
   }).join('');
   const quartets = loops.map(({group,base,wins,repeats})=>`<article>
     <div>${group.map(link).join(' · ')}</div>
-    <small>Pair averages · ${base==null?'base affinity unavailable':base.toFixed(1)+' base affinity'} · ${wins.toFixed(1)} shared G1 · ${repeats.toFixed(1)} shared skill sparks</small>
+    <small>Pair averages · ${base==null?'base affinity unavailable':base.toFixed(1)+' base affinity'} · ${wins.toFixed(1)} shared G1 · ${repeats.toFixed(1)} shared counted skills</small>
     <small>${group.filter(v=>v.mainPink?.baseId===current.id).length}/4 carry ${current.name} on the veteran</small>
   </article>`).join('');
   return `<section class="panel roadmap">
@@ -42,6 +42,10 @@ export function collectionView(veterans,data) {
     <details><summary>How coverage is counted</summary>
     Ready donors have 2★+ own distance, 2★+ blue, 10+ own whites and 18+ distinct G1 wins. Outfits of one character count once for breadth.
     Line totals include only the veteran and two parents. Gap means fewer than two distinct ready donors or fewer than two characters with a 4★ line. Broad needs four of each. These cutoffs are planning heuristics.</details>
+    <label class="fit-style">Skill priorities for crosses and loops<select id="road-style">${['Any','Front Runner','Pace Chaser','Late Surger','End Closer'].map((name,i)=>{
+      const value=i ? 200+i*10 : 0;
+      return `<option value="${value}" ${strategy===value?'selected':''}>${name}</option>`;
+    }).join('')}</select></label>
     <h3>${current.name} · strongest existing lines</h3>
     <div>${lines.map(({v,stars})=>`${link(v)} ${stars}★`).join(' · ') || 'No matching pink in active lines yet.'}</div>
     <h3>Unique skills to build around</h3>
@@ -61,17 +65,25 @@ export function collectionView(veterans,data) {
   </section>`;
 }
 
-// Bind only to the roadmap so the existing veteran dialog listeners stay intact.
 export function bindCollection(veterans,data,open) {
   const root = document.querySelector('.roadmap');
-  root.onclick = event => {
-    const id = event.target.closest('[data-distance]')?.dataset.distance;
-    if (!id) return;
-    selected = Number(id);
+  const refresh = () => {
     root.outerHTML = collectionView(veterans,data);
     bindCollection(veterans,data,open);
-    document.querySelectorAll('.roadmap [data-veteran]').forEach(button=>{
-      button.onclick = () => open(veterans,Number(button.dataset.veteran));
+  };
+  root.querySelector('#road-style').onchange = event => {
+    strategy=Number(event.target.value);
+    refresh();
+  };
+  root.onclick = event => {
+    const button = event.target.closest('button');
+    if (button?.dataset.distance) {
+      selected = Number(button.dataset.distance);
+      refresh();
+    }
+    if (button?.dataset.veteran) open(veterans,Number(button.dataset.veteran),{
+      distance:selected ?? coverage(veterans).sort((a,b)=>a.priority-b.priority)[0].id,
+      style:strategy,role:'own'
     });
   };
 }
