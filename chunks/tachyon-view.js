@@ -37,7 +37,7 @@ function row(p) {
     <button data-id="${v.id}">${avatar(v.cardId,v.name,'sm')}<span><b>${escape(v.name)}</b>
       <small>#${v.id} · ${escape(v.date)}</small><small>${count(p.uses)} parent uses · ${p.g1} G1</small></span></button>
     <div><div class="tx-sparks">${sparks(p)}</div>
-      <small>${prefs.browse ? '' : p.cost + ' report(s) · '}${active ? 'Line' : 'Own'} blue ${total}★ · ${p.whites.length} own whites</small>
+      <small>${prefs.browse ? '' : p.cost + ' report(s) · '}${active ? 'Line' : 'Own'} blue ${total}★ · ${p.whites.length}/${p.fit.entries.length} own whites counted${p.fit.mixed ? " · Mixed skills −"+Math.round(p.fit.penalty*100)+"%" : ""}</small>
       ${extra}<small>${white || 'No own whites'}</small></div>
     <div><b>${prefs.browse ? 'Fit ' + number(p.quality) : number(p.perBook) + ' / report'}</b>
       ${prefs.browse ? '' : `<small>Quality ${number(p.quality)} → ${number(p.after)}</small>`}
@@ -127,7 +127,7 @@ export function renderTachyon(veterans, open) {
   root.querySelector('input').oninput = e => { prefs.query = e.target.value; limit = 40; update(); };
   result.onclick = e => {
     const button = e.target.closest('button');
-    if (button?.dataset.id) open(veterans, Number(button.dataset.id));
+    if (button?.dataset.id) open(veterans, Number(button.dataset.id), prefs);
     if (button?.id === 'tx-more') { limit += 40; update(); }
   };
   update();

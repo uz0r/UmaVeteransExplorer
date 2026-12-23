@@ -34,6 +34,10 @@ Import a veteran dump, then open **Tachyon**. Compare current role fit or plan 1
 
 Run tests with Node 24 using `node --test tests/*.mjs`.
 
+### Skill fit
+
+Veteran dialogs show white-factor rank, weighted skill copies by source, exclusions, and optional original ranking component differences against the leader (runner-up for first place). Change style, distance or scope to preview a profile. Rules use factor IDs and selected [skill conditions](https://uma.moe/resources/current/skills.json). Preferences and the 7% per off-style skill penalty (35% cap) are editorial weights. Skills outside the curated map get a general weight.
+
 ### Cleanup
 
 Review **all** veterans, including locked ones. The default keep score starts with the best percentile across roles and adds 8 per caution plus up to 30 logarithmic usage points. Switch to Weakest across roles to ignore these bonuses. No deletion or save editing is performed.
